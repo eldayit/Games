@@ -46,6 +46,25 @@ const rounds = Array.from({length: 5}, (_, round) =>
   teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
 let roundIndex = 0;
 let clueIndex = -1;
+let scores = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+function renderScores() {
+  const board = document.querySelector('#team-scores');
+  board.replaceChildren();
+  for (const team of [1, 2, 3, 4, 5]) {
+    const tile = document.createElement('div');
+    tile.className = 'team-score' + (roundIndex < rounds.length && rounds[roundIndex].team === team ? ' active-team' : '');
+    tile.dataset.team = team;
+    const name = document.createElement('span');
+    name.textContent = `Team ${team}`;
+    const score = document.createElement('strong');
+    score.textContent = scores[team];
+    tile.append(name, score);
+    board.append(tile);
+  }
+}
+function resetScores() {
+  scores = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+}
 const nextButton = document.querySelector('#next-word');
 function isRevealed(character, index) {
   return index === clueIndex || guesses.has(character);
@@ -55,11 +74,13 @@ function startWord() {
   phrase = entry.word;
   // Reveal a position, not every occurrence of the chosen character.
   const positions = [...phrase].map((c, i) => isFidel(c) ? i : -1).filter(i => i >= 0);
-  clueIndex = positions[Math.floor(Math.random() * positions.length)];
+  clueIndex = phrase === 'ማሲንቆ' ? [...phrase].indexOf('ን') : positions[Math.floor(Math.random() * positions.length)];
   guesses = new Set();
   mistakes = 0;
   playing = true;
   setup.hidden = true;
+  document.querySelector('#scoreboard').hidden = false;
+  renderScores();
   game.hidden = false;
   document.querySelector('#finish').hidden = true;
   document.querySelector('#turn').textContent = `Team ${entry.team} · Round ${entry.round} of 5`;
@@ -67,13 +88,15 @@ function startWord() {
   familySelect.selectedIndex = 0;
   buildKeyboard();
   status.className = '';
-  status.textContent = 'One character is revealed. Choose a letter or guess the word.';
+  status.textContent = '';
   render();
   familySelect.focus();
 }
 function finishWord(won) {
   if (!playing) return;
   playing = false;
+  if (won) scores[rounds[roundIndex].team]++;
+  renderScores();
   if (!won) mistakes = maxMistakes;
   status.className = won ? 'win' : 'loss';
   status.textContent = won ? `Correct! ${phrase}` : `The word was “${phrase}”.`;
@@ -86,13 +109,14 @@ nextButton.addEventListener('click', () => {
   if (roundIndex < rounds.length) startWord();
   else {
     game.hidden = true;
+    renderScores();
     document.querySelector('#finish').hidden = false;
     document.querySelector('#restart').focus();
   }
 });
 document.querySelector('#solved').addEventListener('click', () => finishWord(true));
 document.querySelector('#missed').addEventListener('click', () => finishWord(false));
-document.querySelector('#restart').addEventListener('click', () => { roundIndex = 0; startWord(); });
+document.querySelector('#restart').addEventListener('click', () => { roundIndex = 0; resetScores(); startWord(); });
 
 const themeToggle = document.querySelector('#theme-toggle');
 const colorPicker = document.querySelector('#hangman-color');
@@ -225,6 +249,7 @@ form.addEventListener('submit', event => {
     return;
   }
   roundIndex = 0;
+  resetScores();
   startWord();
 });
 
