@@ -33,6 +33,24 @@ let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
 let playing = false;
+let timerId = null;
+let deadline = 0;
+const wordSeconds = 20;
+function stopTimer() { clearInterval(timerId); timerId = null; }
+function tickTimer() {
+  const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const display = document.querySelector('#countdown');
+  display.textContent = seconds;
+  display.classList.toggle('urgent', seconds <= 5);
+  if (seconds === 0 && playing) finishWord(false);
+}
+function startTimer() {
+  stopTimer();
+  deadline = Date.now() + wordSeconds * 1000;
+  tickTimer();
+  timerId = setInterval(tickTimer, 100);
+}
+
 // Approved host word lists. Team names 1 and 2 have been exchanged; word sequence is preserved.
 const teamWords = {
   2: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
@@ -41,27 +59,6 @@ const teamWords = {
   4: ['እጣን', 'ውዝዋዜ', 'ውቅያኖስ', 'አምባሻ', 'ሳንቲም'],
   5: ['ምስር', 'እንቁጣጣሽ', 'ሐረር', 'ክራር', 'ሐውልት']
 };
-
-const wordCategories = {
-  'አክሱም': 'History', 'ሳምቡሳ': 'Food', 'ጥምቀት': 'Culture',
-  'ተራራ': 'Landscape', 'እስክስታ': 'Dance',
-  'ማሲንቆ': 'Music', 'ፏፏቴ': 'Landscape', 'በርበሬ': 'Food',
-  'ላሊበላ': 'History', 'መስቀል': 'Culture',
-  'ኮረብታ': 'Landscape', 'ቴዎድሮስ': 'History', 'መዝሙር': 'Music',
-  'ሽመና': 'Culture', 'እንጀራ': 'Food',
-  'እጣን': 'Culture', 'ውዝዋዜ': 'Dance', 'ውቅያኖስ': 'Landscape',
-  'አምባሻ': 'Food', 'ሳንቲም': 'Money',
-  'ምስር': 'Food', 'እንቁጣጣሽ': 'Culture', 'ሐረር': 'Place',
-  'ክራር': 'Music', 'ሐውልት': 'History'
-};
-const categoryHint = document.createElement('p');
-categoryHint.id = 'category-hint';
-categoryHint.setAttribute('aria-live', 'polite');
-categoryHint.style.fontWeight = '700';
-categoryHint.style.color = 'var(--green)';
-phraseDisplay.after(categoryHint);
-const setupDescription = document.querySelector('.fields > p');
-if (setupDescription) setupDescription.textContent = setupDescription.textContent.replace('Categories stay hidden.', 'Each word includes a category hint.');
 
 const teamOrder = [1, 3, 4, 5, 2];
 const rounds = Array.from({length: 5}, (_, round) =>
@@ -92,9 +89,9 @@ function isRevealed(character, index) {
   return index === clueIndex || guesses.has(character);
 }
 function startWord() {
+  stopTimer();
   const entry = rounds[roundIndex];
   phrase = entry.word;
-  categoryHint.textContent = `Hint: ${wordCategories[phrase]}`;
   // Reveal a position, not every occurrence of the chosen character.
   const positions = [...phrase].map((c, i) => isFidel(c) ? i : -1).filter(i => i >= 0);
   clueIndex = phrase === 'ማሲንቆ' ? [...phrase].indexOf('ን') : positions[Math.floor(Math.random() * positions.length)];
@@ -114,15 +111,20 @@ function startWord() {
   status.textContent = '';
   render();
   familySelect.focus();
+  startTimer();
 }
 function finishWord(won) {
   if (!playing) return;
+  const timedOut = Date.now() >= deadline;
+  if (timedOut) won = false;
+  stopTimer();
+  if (timedOut) document.querySelector('#countdown').textContent = '0';
   playing = false;
   if (won) scores[rounds[roundIndex].team]++;
   renderScores();
   if (!won) mistakes = maxMistakes;
   status.className = won ? 'win' : 'loss';
-  status.textContent = won ? `Correct! ${phrase}` : `The word was “${phrase}”.`;
+  status.textContent = won ? `Correct! ${phrase}` : `${timedOut ? "Time’s up! " : ""}The word was “${phrase}”.`;
   render();
   nextButton.focus();
 }
@@ -142,135 +144,25 @@ document.querySelector('#missed').addEventListener('click', () => finishWord(fal
 document.querySelector('#restart').addEventListener('click', () => { roundIndex = 0; resetScores(); startWord(); });
 
 const themeToggle = document.querySelector('#theme-toggle');
-const colorPicker = document.querySelector('#hangman-color');
-const faceSelect = document.querySelector('#face-select');
-const faceFile = document.querySelector('#face-file');
-const imageStatus = document.querySelector('#face-image-status');
-const facePreview = document.querySelector('#face-preview');
-let faceImageUrl = '';
-let imageLoadVersion = 0;
-const faces = {
-  none: '',
-  smile: '<path d="M147 60 v2 M163 60 v2 M145 70 Q155 82 165 70"/>',
-  wink: '<path d="M144 61 l6 2 M162 60 v2 M146 71 Q156 80 165 69"/>',
-  surprised: '<circle cx="147" cy="61" r="2"/><circle cx="163" cy="61" r="2"/><ellipse cx="155" cy="74" rx="4" ry="5"/>',
-  cool: '<path d="M137 59 H173 M141 59 v7 h10 v-7 M159 59 v7 h10 v-7 M151 62 h8 M148 74 Q155 79 163 72"/>',
-  tongue: '<path d="M146 59 v3 M164 59 v3 M144 69 Q155 76 167 69 M154 73 v5 Q159 84 163 78 v-6 M159 75 v3"/>'
-};
-const faceDrawing = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-faceDrawing.classList.add('face');
-document.querySelector('.person').append(faceDrawing);
 let preferences = {};
-try { preferences = JSON.parse(localStorage.getItem('hangman-appearance')) || {}; } catch { /* Storage may be unavailable for local files. */ }
-if (!preferences || typeof preferences !== 'object') preferences = {};
-let darkMode = typeof preferences.dark === 'boolean' ? preferences.dark : window.matchMedia('(prefers-color-scheme: dark)').matches;
-if (/^#[0-9a-f]{6}$/i.test(preferences.color)) colorPicker.value = preferences.color;
-if (Object.hasOwn(faces, preferences.face)) faceSelect.value = preferences.face;
-
-function updateFace() {
-  faceDrawing.innerHTML = faces[faceSelect.value] || '';
-  if (faceSelect.value === 'image' && faceImageUrl) {
-    const clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
-    clip.setAttribute('id', 'face-image-clip');
-    clip.setAttribute('clipPathUnits', 'userSpaceOnUse');
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', '155');
-    circle.setAttribute('cy', '66');
-    circle.setAttribute('r', '18');
-    clip.append(circle);
-    faceDrawing.append(clip);
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-    image.setAttribute('href', faceImageUrl);
-    image.setAttribute('x', '137');
-    image.setAttribute('y', '48');
-    image.setAttribute('width', '36');
-    image.setAttribute('height', '36');
-    image.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    image.setAttribute('clip-path', 'url(#face-image-clip)');
-    faceDrawing.append(image);
-  }
-  faceDrawing.toggleAttribute('hidden', faceSelect.value === 'none');
-}
-
+try { preferences = JSON.parse(localStorage.getItem('hangman-appearance')) || {}; } catch {}
+let darkMode = typeof preferences?.dark === 'boolean' ? preferences.dark : window.matchMedia('(prefers-color-scheme: dark)').matches;
 function applyAppearance() {
   document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
-  document.documentElement.style.setProperty('--hangman-color', colorPicker.value);
-  const themeAction = darkMode ? 'Switch to light mode' : 'Switch to dark mode';
-  themeToggle.setAttribute('aria-label', themeAction);
-  themeToggle.title = themeAction;
+  const label = darkMode ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.title = label;
   document.querySelector('#sun-icon').toggleAttribute('hidden', !darkMode);
   document.querySelector('#moon-icon').toggleAttribute('hidden', darkMode);
-  updateFace();
 }
-
-function saveAppearance() {
+themeToggle.addEventListener('click', () => {
+  darkMode = !darkMode;
   applyAppearance();
-  try { localStorage.setItem('hangman-appearance', JSON.stringify({ dark: darkMode, color: colorPicker.value, face: faceSelect.value })); } catch { /* Keep controls working without storage. */ }
-}
-
-themeToggle.addEventListener('click', () => { darkMode = !darkMode; saveAppearance(); });
-colorPicker.addEventListener('input', saveAppearance);
-faceSelect.addEventListener('change', () => {
-  document.querySelector('#face-upload').hidden = faceSelect.value !== 'image';
-  document.querySelector('#form-error').textContent = '';
-  saveAppearance();
-});
-
-function clearFaceImage() {
-  if (faceImageUrl) URL.revokeObjectURL(faceImageUrl);
-  faceImageUrl = '';
-  facePreview.removeAttribute('src');
-  document.querySelector('#face-preview-row').hidden = true;
-  updateFace();
-}
-
-faceFile.addEventListener('change', async () => {
-  const version = ++imageLoadVersion;
-  const file = faceFile.files[0];
-  clearFaceImage();
-  imageStatus.textContent = '';
-  if (!file) return;
-  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-    imageStatus.textContent = 'Choose a JPG, PNG, WebP, or GIF image no larger than 5 MB.';
-    faceFile.value = '';
-    return;
-  }
-  const url = URL.createObjectURL(file);
-  imageStatus.textContent = 'Loading your face image...';
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    if (version !== imageLoadVersion) { URL.revokeObjectURL(url); return; }
-    faceImageUrl = url;
-    facePreview.src = url;
-    document.querySelector('#face-preview-row').hidden = false;
-    imageStatus.textContent = 'Your face image is ready!';
-    document.querySelector('#form-error').textContent = '';
-    updateFace();
-  } catch {
-    URL.revokeObjectURL(url);
-    if (version !== imageLoadVersion) return;
-    imageStatus.textContent = 'This image could not be opened. Please choose another image.';
-    faceFile.value = '';
-  }
-});
-
-document.querySelector('#remove-face').addEventListener('click', () => {
-  imageLoadVersion++;
-  clearFaceImage();
-  faceFile.value = '';
-  imageStatus.textContent = 'Image removed. Choose another image or a different face style.';
+  try { localStorage.setItem('hangman-appearance', JSON.stringify({dark: darkMode})); } catch {}
 });
 applyAppearance();
-
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (faceSelect.value === 'image' && !faceImageUrl) {
-    document.querySelector('#form-error').textContent = 'Choose a face image and wait for its preview, or select a different face style.';
-    faceFile.focus();
-    return;
-  }
   roundIndex = 0;
   resetScores();
   startWord();
@@ -307,9 +199,6 @@ function render() {
   }
   phraseDisplay.setAttribute('aria-label', accessibleWords.join(', next word, '));
   document.querySelector('#remaining').textContent = maxMistakes - mistakes;
-  updateFace();
-  document.querySelector('#drawing-title').textContent = `Stick figure sinking: ${mistakes} of ${maxMistakes} incorrect guesses`;
-  document.querySelector('#sinking-figure').style.transform = `translateY(${(mistakes / maxMistakes) * 156}px)`;
   const dots = document.querySelector('#chance-dots');
   dots.replaceChildren();
   for (let i = 0; i < maxMistakes; i++) {
@@ -327,6 +216,7 @@ function render() {
 
 function guess(letter) {
   if (!playing || !isFidel(letter) || guesses.has(letter)) return;
+  if (Date.now() >= deadline) { tickTimer(); return; }
   guesses.add(letter);
   const correct = phrase.includes(letter);
   if (!correct) mistakes++;
