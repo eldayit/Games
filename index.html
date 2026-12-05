@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amharic Hangman — የቃላት ጨዋታ</title>
+  <title>Amharic Word Rescue — የቃላት ጨዋታ</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -16,9 +16,9 @@
       <div class="section-heading"><span class="step">01</span><h2 id="setup-title">Set up your game</h2></div>
       <form id="setup-form">
         <div class="fields">
-          <div><label for="hangman-color">Hangman color</label><input id="hangman-color" type="color" value="#b86a52"></div>
-          <p>25 words · 5 teams · 5 rounds. Team 2 starts. One character is shown for each word. Categories stay hidden.</p>
-          <div><label for="face-select">Face style</label><select id="face-select" aria-describedby="face-help"><option value="none">Classic (no face)</option><option value="smile">Big smile</option><option value="wink">Cheeky wink</option><option value="surprised">Whoops!</option><option value="cool">Cool sunglasses</option><option value="tongue">Tongue out</option><option value="image">Custom face image</option></select><small id="face-help">Your face appears when the head is drawn.</small></div>
+          <div><label for="hangman-color">Stick figure color</label><input id="hangman-color" type="color" value="#b86a52"></div>
+          <p>25 words · 5 teams · 5 rounds. Team 1 starts. One character is shown for each word. Categories stay hidden.</p>
+          <div><label for="face-select">Face style</label><select id="face-select" aria-describedby="face-help"><option value="none">Classic (no face)</option><option value="smile">Big smile</option><option value="wink">Cheeky wink</option><option value="surprised">Whoops!</option><option value="cool">Cool sunglasses</option><option value="tongue">Tongue out</option><option value="image">Custom face image</option></select><small id="face-help">Your chosen face appears on the stick figure.</small></div>
           <div id="face-upload" hidden>
             <label for="face-file">Choose a face image</label>
             <input id="face-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="face-image-help face-image-status">
@@ -35,7 +35,7 @@
       <div class="game-top"><span id="progress" aria-live="polite"></span></div>
       <p id="turn" class="turn" aria-live="polite"></p><div class="play-area">
         <div class="drawing-panel">
-          <svg viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Hangman: 0 of 6 incorrect guesses</title><g class="scaffold"><path d="M30 200 H210 M65 200 V20 H155 V45 M65 50 L95 20"/></g><g class="person"><circle data-part cx="155" cy="66" r="21" hidden/><path data-part d="M155 87 V143" hidden/><path data-part d="M155 102 L120 125" hidden/><path data-part d="M155 102 L190 125" hidden/><path data-part d="M155 143 L126 179" hidden/><path data-part d="M155 143 L184 179" hidden/></g></svg>
+          <svg class="water-scene" viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Stick figure above water: 0 of 6 incorrect guesses</title><defs><clipPath id="water-frame"><rect width="240" height="220" rx="12"/></clipPath></defs><g clip-path="url(#water-frame)"><rect class="water-sky" width="240" height="220"/><g id="sinking-figure"><g class="person" transform="translate(-35 0)"><circle cx="155" cy="66" r="21"/><path d="M155 87 V143 M155 102 L120 125 M155 102 L190 125 M155 143 L126 179 M155 143 L184 179"/></g></g><path class="water-fill" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190 V220 H0 Z"/><path class="water-wave" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190"/></g></svg>
           <div class="chances"><strong id="remaining">6</strong> incorrect guesses left</div>
           <div id="chance-dots" class="dots" aria-hidden="true"></div>
         </div>
