@@ -7,6 +7,30 @@ const phraseDisplay = document.querySelector('#phrase');
 const keyboard = document.querySelector('#keyboard');
 const status = document.querySelector('#status');
 const maxMistakes = 6;
+const familyBases = [...'ሀለሐመሠረሰሸቀቐበቨተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ'];
+const isFidel = character => /^[\u1200-\u135A]$/u.test(character) && /^\p{L}$/u.test(character);
+const fidelLetters = Array.from({length: 0x135B - 0x1200}, (_, i) => String.fromCodePoint(0x1200 + i)).filter(isFidel);
+const familySelect = document.querySelector('#fidel-family');
+for (const base of familyBases) {
+  const option = document.createElement('option');
+  option.value = base;
+  option.textContent = base;
+  familySelect.append(option);
+}
+function buildKeyboard() {
+  keyboard.replaceChildren();
+  const start = familySelect.value.codePointAt(0);
+  const next = familyBases.map(c => c.codePointAt(0)).find(c => c > start) || 0x135B;
+  for (const letter of fidelLetters.filter(c => c.codePointAt(0) >= start && c.codePointAt(0) < next)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'key';
+    button.textContent = letter;
+    button.addEventListener('click', () => guess(letter));
+    keyboard.append(button);
+  }
+}
+familySelect.addEventListener('change', () => { buildKeyboard(); render(); });
 let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
@@ -149,26 +173,19 @@ form.addEventListener('submit', (event) => {
     return;
   }
   const value = (select.value === 'custom' ? custom.value : select.value).trim();
-  if (!/[a-z]/i.test(value) || /[^\x20-\x7E\s]/.test(value) || value.length > 100) {
-    document.querySelector('#form-error').textContent = 'Please enter a phrase with at least one A–Z letter. Use English letters, spaces, numbers, and standard punctuation (up to 100 characters).';
+  if (![...value].some(isFidel) || [...value].some(c => !isFidel(c) && !/^[\s\p{N}\p{P}]$/u.test(c)) || [...value].length > 100) {
+    document.querySelector('#form-error').textContent = 'Enter an Amharic word or phrase containing fidel letters only, with optional spaces, numbers and punctuation (up to 100 characters).';
     return;
   }
-  phrase = value.toUpperCase().replace(/\s+/g, ' ');
+  phrase = value.normalize('NFC').replace(/\s+/g, ' ');
   guesses = new Set();
   mistakes = 0;
   playing = true;
   custom.value = '';
   setup.hidden = true;
   game.hidden = false;
-  keyboard.replaceChildren();
-  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'key';
-    button.textContent = letter;
-    button.addEventListener('click', () => guess(letter));
-    keyboard.append(button);
-  }
+  familySelect.selectedIndex = 0;
+  buildKeyboard();
   status.className = '';
   status.textContent = 'Choose a letter to get started.';
   render();
@@ -183,7 +200,7 @@ function render() {
     group.className = 'word';
     const accessibleLetters = [];
     for (const character of word) {
-      const isLetter = /^[A-Z]$/.test(character);
+      const isLetter = isFidel(character);
       const visible = !isLetter || guesses.has(character) || !playing;
       const tile = document.createElement('span');
       tile.className = 'letter' + (!isLetter ? ' punctuation' : '') + (!playing && isLetter && !guesses.has(character) ? ' revealed' : '');
@@ -216,11 +233,11 @@ function render() {
 }
 
 function guess(letter) {
-  if (!playing || guesses.has(letter)) return;
+  if (!playing || !isFidel(letter) || guesses.has(letter)) return;
   guesses.add(letter);
   const correct = phrase.includes(letter);
   if (!correct) mistakes++;
-  const won = [...phrase].every(character => !/[A-Z]/.test(character) || guesses.has(character));
+  const won = [...phrase].every(character => !isFidel(character) || guesses.has(character));
   playing = !won && mistakes < maxMistakes;
   status.className = won ? 'win' : !playing ? 'loss' : '';
   status.textContent = won ? 'You got it! The phrase is complete. Play again with a new phrase.' : !playing ? `Out of guesses! The phrase was “${phrase}”. Try a new game!` : correct ? `Good guess! ${letter} is in the phrase.` : `${letter} is not in the phrase. ${maxMistakes - mistakes} incorrect guesses left.`;
@@ -239,8 +256,8 @@ document.querySelector('#new-game').addEventListener('click', () => {
 
 document.addEventListener('keydown', (event) => {
   if (!playing || event.ctrlKey || event.altKey || event.metaKey || event.repeat || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
-  if (/^[a-z]$/i.test(event.key)) {
+  if (isFidel(event.key)) {
     event.preventDefault();
-    guess(event.key.toUpperCase());
+    guess(event.key);
   }
 });
