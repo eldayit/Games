@@ -4,7 +4,7 @@ const game = document.querySelector('#game');
 const phraseDisplay = document.querySelector('#phrase');
 const keyboard = document.querySelector('#keyboard');
 const status = document.querySelector('#status');
-const maxMistakes = 6;
+const maxMistakes = 5;
 const familyBases = [...'ሀለሐመሠረሰሸቀቐበቨተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ'];
 const isFidel = character => /^[\u1200-\u135A]$/u.test(character) && /^\p{L}$/u.test(character);
 const fidelLetters = Array.from({length: 0x135B - 0x1200}, (_, i) => String.fromCodePoint(0x1200 + i)).filter(isFidel);
@@ -286,7 +286,7 @@ function render() {
   document.querySelector('#remaining').textContent = maxMistakes - mistakes;
   updateFace();
   document.querySelector('#drawing-title').textContent = `Stick figure sinking: ${mistakes} of ${maxMistakes} incorrect guesses`;
-  document.querySelector('#sinking-figure').style.transform = `translateY(${mistakes * 26}px)`;
+  document.querySelector('#sinking-figure').style.transform = `translateY(${(mistakes / maxMistakes) * 156}px)`;
   const dots = document.querySelector('#chance-dots');
   dots.replaceChildren();
   for (let i = 0; i < maxMistakes; i++) {
