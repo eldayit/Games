@@ -33,15 +33,15 @@ let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
 let playing = false;
-// Approved host word lists. Team order rotates from Team 2.
+// Approved host word lists. Team names 1 and 2 have been exchanged; word sequence is preserved.
 const teamWords = {
-  1: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
-  2: ['ማሲንቆ', 'ፏፏቴ', 'በርበሬ', 'ላሊበላ', 'መስቀል'],
+  2: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
+  1: ['ማሲንቆ', 'ፏፏቴ', 'በርበሬ', 'ላሊበላ', 'መስቀል'],
   3: ['ኮረብታ', 'ቴዎድሮስ', 'መዝሙር', 'ሽመና', 'እንጀራ'],
   4: ['እጣን', 'ውዝዋዜ', 'ውቅያኖስ', 'አምባሻ', 'ሳንቲም'],
   5: ['ምስር', 'እንቁጣጣሽ', 'ሐረር', 'ክራር', 'ሐውልት']
 };
-const teamOrder = [2, 3, 4, 5, 1];
+const teamOrder = [1, 3, 4, 5, 2];
 const rounds = Array.from({length: 5}, (_, round) =>
   teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
 let roundIndex = 0;
@@ -166,7 +166,7 @@ function updateFace() {
     image.setAttribute('clip-path', 'url(#face-image-clip)');
     faceDrawing.append(image);
   }
-  faceDrawing.toggleAttribute('hidden', mistakes === 0 || faceSelect.value === 'none');
+  faceDrawing.toggleAttribute('hidden', faceSelect.value === 'none');
 }
 
 function applyAppearance() {
@@ -285,8 +285,8 @@ function render() {
   phraseDisplay.setAttribute('aria-label', accessibleWords.join(', next word, '));
   document.querySelector('#remaining').textContent = maxMistakes - mistakes;
   updateFace();
-  document.querySelector('#drawing-title').textContent = `Hangman: ${mistakes} of ${maxMistakes} incorrect guesses`;
-  document.querySelectorAll('[data-part]').forEach((part, index) => { part.hidden = index >= mistakes; part.toggleAttribute('hidden', index >= mistakes); });
+  document.querySelector('#drawing-title').textContent = `Stick figure sinking: ${mistakes} of ${maxMistakes} incorrect guesses`;
+  document.querySelector('#sinking-figure').style.transform = `translateY(${mistakes * 26}px)`;
   const dots = document.querySelector('#chance-dots');
   dots.replaceChildren();
   for (let i = 0; i < maxMistakes; i++) {
