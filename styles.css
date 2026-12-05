@@ -41,3 +41,8 @@ h1 { letter-spacing: 0; }
 .key { font-size:26px; height:54px; }
 .letter { font-size:38px; min-width:42px; height:60px; }
 #fidel-family { max-width:240px; font-size:24px; }
+
+.turn {font-size:24px;font-weight:700;color:var(--green)}
+#progress {color:var(--muted);font-size:14px}
+.round-controls {display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.next {font-size:40px;min-width:90px;padding:4px 24px}
