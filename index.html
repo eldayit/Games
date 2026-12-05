@@ -9,25 +9,13 @@
 </head>
 <body>
   <main class="app">
-    <div class="theme-toolbar"><button id="theme-toggle" class="secondary" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g id="sun-icon" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5"/></g><path id="moon-icon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
+    <div class="top-toolbar"><aside class="categories" aria-label="Word categories"><strong>Categories</strong><ul><li>Food</li><li>Dance &amp; Music</li><li>Landscape</li><li>History</li><li>Culture</li></ul></aside><div class="theme-toolbar"><button id="theme-toggle" class="secondary" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g id="sun-icon" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5"/></g><path id="moon-icon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div></div>
     <header><span class="eyebrow">A LITTLE GUESSWORK. A LOT OF FUN.</span><h1>የአማርኛ ቃላት ጨዋታ<span>.</span></h1><p>Guess an Amharic word, one fidel character at a time.</p></header>
     <section id="scoreboard" class="card scoreboard" aria-labelledby="score-title" hidden><h2 id="score-title">Scoreboard</h2><div id="team-scores" class="team-scores" aria-live="polite" aria-atomic="true"></div><p class="score-rule">1 point per solved word</p></section>
     <section class="card setup" aria-labelledby="setup-title">
       <div class="section-heading"><span class="step">01</span><h2 id="setup-title">Set up your game</h2></div>
       <form id="setup-form">
-        <div class="fields">
-          <div><label for="hangman-color">Stick figure color</label><input id="hangman-color" type="color" value="#b86a52"></div>
-          <p>25 words · 5 teams · 5 rounds. Team 1 starts. One character is shown for each word. Categories stay hidden.</p>
-          <div><label for="face-select">Face style</label><select id="face-select" aria-describedby="face-help"><option value="none">Classic (no face)</option><option value="smile">Big smile</option><option value="wink">Cheeky wink</option><option value="surprised">Whoops!</option><option value="cool">Cool sunglasses</option><option value="tongue">Tongue out</option><option value="image">Custom face image</option></select><small id="face-help">Your chosen face appears on the stick figure.</small></div>
-          <div id="face-upload" hidden>
-            <label for="face-file">Choose a face image</label>
-            <input id="face-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="face-image-help face-image-status">
-            <small id="face-image-help">JPG, PNG, WebP, or GIF, up to 5 MB. Use a centered face for the circular crop. Your image stays in this browser tab; choose it again after refreshing.</small>
-            <p id="face-image-status" role="status" aria-live="polite"></p>
-            <div id="face-preview-row" hidden><img id="face-preview" alt="Custom face preview"><button id="remove-face" class="secondary" type="button">Remove image</button></div>
-          </div>
-        </div>
-        <p id="form-error" class="error" role="alert"></p>
+        <div class="fields"><p>25 words · 5 teams · 5 rounds. Team 1 starts. Each word has one revealed character, 20 seconds and 5 wrong guesses.</p></div>
         <button class="primary" type="submit">Start game <span aria-hidden="true">→</span></button>
       </form>
     </section>
@@ -35,7 +23,7 @@
       <div class="game-top"><span id="progress" aria-live="polite"></span></div>
       <p id="turn" class="turn" aria-live="polite"></p><div class="play-area">
         <div class="drawing-panel">
-          <svg class="water-scene" viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Stick figure above water: 0 of 5 incorrect guesses</title><defs><clipPath id="water-frame"><rect width="240" height="220" rx="12"/></clipPath></defs><g clip-path="url(#water-frame)"><rect class="water-sky" width="240" height="220"/><g id="sinking-figure"><g class="person" transform="translate(-35 0)"><circle cx="155" cy="66" r="21"/><path d="M155 87 V143 M155 102 L120 125 M155 102 L190 125 M155 143 L126 179 M155 143 L184 179"/></g></g><path class="water-fill" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190 V220 H0 Z"/><path class="water-wave" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190"/></g></svg>
+          <div class="timer-label">Time remaining</div><div id="countdown" role="timer" aria-label="Seconds remaining">20</div><div class="timer-label">seconds</div>
           <div class="chances"><strong id="remaining">5</strong> incorrect guesses left</div>
           <div id="chance-dots" class="dots" aria-hidden="true"></div>
         </div>
