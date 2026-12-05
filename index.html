@@ -12,12 +12,11 @@
     <div class="theme-toolbar"><button id="theme-toggle" class="secondary" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g id="sun-icon" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5"/></g><path id="moon-icon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
     <header><span class="eyebrow">A LITTLE GUESSWORK. A LOT OF FUN.</span><h1>የአማርኛ ቃላት ጨዋታ<span>.</span></h1><p>Guess an Amharic word, one fidel character at a time.</p></header>
     <section class="card setup" aria-labelledby="setup-title">
-      <div class="section-heading"><span class="step">01</span><h2 id="setup-title">Pick your phrase</h2></div>
+      <div class="section-heading"><span class="step">01</span><h2 id="setup-title">Set up your game</h2></div>
       <form id="setup-form">
         <div class="fields">
           <div><label for="hangman-color">Hangman color</label><input id="hangman-color" type="color" value="#b86a52"></div>
-          <div><label for="phrase-select">Choose a preset</label><select id="phrase-select"><option value="እንጀራ">ዙር 1 — ምግብ</option><option value="ቡና">ዙር 2 — መጠጥ</option><option value="ኢትዮጵያ">ዙር 3 — አገር</option><option value="custom">የራስዎን ቃል ያስገቡ…</option></select></div>
-          <div id="custom-field" hidden><label for="custom-phrase">Your secret phrase</label><input id="custom-phrase" type="password" maxlength="100" placeholder="የአማርኛ ቃል ያስገቡ" autocomplete="off" aria-describedby="custom-help"><small id="custom-help">Use Amharic fidel, spaces, numbers, and punctuation (up to 100 characters). English letters are not accepted.</small></div>
+          <p>25 words · 5 teams · 5 rounds. Team 2 starts. One random character is shown for each word. Categories stay hidden.</p>
           <div><label for="face-select">Face style</label><select id="face-select" aria-describedby="face-help"><option value="none">Classic (no face)</option><option value="smile">Big smile</option><option value="wink">Cheeky wink</option><option value="surprised">Whoops!</option><option value="cool">Cool sunglasses</option><option value="tongue">Tongue out</option><option value="image">Custom face image</option></select><small id="face-help">Your face appears when the head is drawn.</small></div>
           <div id="face-upload" hidden>
             <label for="face-file">Choose a face image</label>
@@ -32,8 +31,8 @@
       </form>
     </section>
     <section id="game" class="card game" aria-labelledby="game-title" hidden>
-      <div class="game-top"><div class="section-heading"><span class="step">02</span><h2 id="game-title">Guess the phrase</h2></div><button id="new-game" class="secondary" type="button">New game</button></div>
-      <div class="play-area">
+      <div class="game-top"><div class="section-heading"><span class="step">02</span><h2 id="game-title">Guess the phrase</h2></div><span id="progress" aria-live="polite"></span></div>
+      <p id="turn" class="turn" aria-live="polite"></p><div class="play-area">
         <div class="drawing-panel">
           <svg viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Hangman: 0 of 6 incorrect guesses</title><g class="scaffold"><path d="M30 200 H210 M65 200 V20 H155 V45 M65 50 L95 20"/></g><g class="person"><circle data-part cx="155" cy="66" r="21" hidden/><path data-part d="M155 87 V143" hidden/><path data-part d="M155 102 L120 125" hidden/><path data-part d="M155 102 L190 125" hidden/><path data-part d="M155 143 L126 179" hidden/><path data-part d="M155 143 L184 179" hidden/></g></svg>
           <div class="chances"><strong id="remaining">6</strong> incorrect guesses left</div>
@@ -42,8 +41,10 @@
         <div class="phrase-panel"><span class="eyebrow">THE MYSTERY PHRASE</span><div id="phrase" class="phrase" aria-label="Hidden phrase"></div><p id="status" role="status" aria-live="polite" aria-atomic="true">Choose a letter to get started.</p></div>
       </div>
       <div class="keyboard-heading"><h3>Pick a letter</h3><span>Choose a fidel family, then its exact character</span></div><label for="fidel-family">የፊደል ቤተሰብ / Fidel family</label><select id="fidel-family"></select><div id="keyboard" class="keyboard" aria-label="Alphabet letters"></div>
+      <div class="round-controls"><button id="solved" class="secondary" type="button">Team guessed the word ✓</button><button id="missed" class="secondary" type="button">Team passes ✕</button><button id="next-word" class="primary next" type="button" aria-label="Next word" title="Next word" hidden>→</button></div>
       <div class="key-legend"><span><i class="correct-dot"></i> In the phrase</span><span><i class="wrong-dot"></i> Not in the phrase</span></div>
     </section>
+    <section id="finish" class="card" hidden><h2>Game complete!</h2><p>All five teams have played five words.</p><button id="restart" class="primary" type="button">Play again</button></section>
     <footer>A phrase, a few guesses, and a little teamwork.</footer>
   </main>
 </body>
