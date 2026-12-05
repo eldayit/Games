@@ -1,54 +1,28 @@
-# Hangman
+# Amharic Hangman — የአማርኛ ቃላት ጨዋታ
 
-A browser-based phrase guessing game built with HTML, CSS, and JavaScript. Choose an everyday or Sunday school phrase, or enter your own for friends, family, or a class to guess.
+An Amharic adaptation of [NarrowPath20/Hangman](https://github.com/NarrowPath20/Hangman).
 
-[Play on GitHub Pages](https://narrowpath20.github.io/Hangman/) · [GitHub repository](https://github.com/NarrowPath20/Hangman)
+## Start playing
+Download this repository, extract the ZIP, and open `index.html` in a modern browser. No installation or server is required.
 
-## How to play
+Three starter words: **እንጀራ**, **ቡና**, **ኢትዮጵያ**. The preset menu shows round numbers and categories so the answer is not shown on the projector.
 
-1. Choose a hangman color and a preset phrase, or select **Write a custom phrase** and enter your own.
-2. Pick a face style: classic, smile, wink, surprised, sunglasses, tongue out, or a custom image.
-3. Click **Start game**. Setup controls disappear to keep the phrase hidden.
-4. Click an alphabet button or type a letter on your keyboard. Every matching letter is revealed; each incorrect guess adds a part to the hangman.
-5. Complete the phrase before six incorrect guesses. Click **New game** to return to setup.
+1. Choose a round or enter a custom Amharic word before sharing your screen.
+2. Click **Start game**.
+3. Select a fidel family (for example በ), then click the exact character called out (for example ቡ). Each fidel character is one guess; vowel forms are distinct.
+4. Correct guesses reveal every matching position. Six different wrong guesses complete the stickman. Repeated guesses do not use a chance.
+5. Click **New game** for the next round. Keep team scores separately; judge whole-word guesses verbally and reveal the remaining letters if correct.
 
-Spaces, numbers, and punctuation are shown automatically. Custom phrases support English A–Z letters and standard punctuation, must contain at least one letter, and can be up to 100 characters long. Repeated guesses do not count again.
+Amharic keyboard events are also accepted. The on-screen keyboard needs no Amharic input setup. English letters are rejected in custom words. Spaces, numbers, and punctuation are displayed automatically. Custom words are not saved.
 
-## Appearance
+## Add words
+Edit the options inside `#phrase-select` in `index.html`. The `value` is the answer; the option label is the public round/category label:
 
-- **Light and dark modes:** Use the top-right moon or sun button to switch themes. The icon indicates the mode you can switch to.
-- **Hangman color:** Select a color during setup.
-- **Face styles:** The selected face appears when the head is drawn after the first incorrect guess.
-- **Custom face image:** Select **Custom face image**, choose a JPG, PNG, WebP, or GIF up to 5 MB, and wait for the preview. A centered face works best with the circular crop. You can remove or replace the image during setup.
-- **Responsive layout:** Play on a desktop, tablet, or phone.
+```html
+<option value="እንጀራ">ዙር 1 — ምግብ</option>
+```
 
-Theme, color, and built-in face preferences are saved in browser storage when available. The initial theme follows your system preference unless you have saved a choice.
-
-Custom images stay in the current browser tab and are not uploaded by the app. They remain available for new games in that tab, but must be selected again after refreshing. Custom phrases are not saved to browser storage.
-
-## Run locally
-
-Download or clone this repository, then open `index.html` in a modern browser. No installation, build step, backend, or API key is required.
-
-Google Fonts supplies the optional DM Sans and Outfit fonts when online. The game uses fallback fonts if those fonts are unavailable.
-
-## Project files
-
-| File | Purpose |
-| --- | --- |
-| `index.html` | Setup form, game layout, alphabet area, and SVG hangman |
-| `styles.css` | Layout, responsive styling, themes, and image preview |
-| `script.js` | Guessing logic, game state, appearance controls, and local image loading |
+Appearance controls from the original are retained, including dark mode, stickman color and optional face image. Images remain in the browser tab.
 
 ## GitHub Pages
-
-This is a static site with `index.html`, `styles.css`, and `script.js` in the repository root. No generated build output is needed.
-
-The play link above uses the default GitHub Pages address for `NarrowPath20/Hangman`. If you configure a custom domain, update the link here to match it. Publish site changes through the branch or workflow configured for this repository's GitHub Pages deployment.
-
-## Customize the game
-
-- Edit the options inside `#phrase-select` in `index.html` to add or change preset phrases.
-- Edit `styles.css` to adjust colors, spacing, or typography.
-- Built-in faces use SVG paths in the `faces` object in `script.js`, with matching choices in `#face-select` in `index.html`.
-- The game uses six incorrect guesses, matching the six SVG elements marked `data-part`. Keep these in sync if changing the difficulty or drawing.
+To publish, select **Settings → Pages → Deploy from a branch → master → / (root)**. The downloadable game works without publishing.
