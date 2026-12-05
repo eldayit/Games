@@ -1,28 +1,13 @@
-# Amharic Hangman — የአማርኛ ቃላት ጨዋታ
+# Amharic Hangman — team game
 
-An Amharic adaptation of [NarrowPath20/Hangman](https://github.com/NarrowPath20/Hangman).
+[Play the game](https://eldayit.github.io/Games/)
 
-## Start playing
-Download this repository, extract the ZIP, and open `index.html` in a modern browser. No installation or server is required.
+25 approved words, five teams, five rounds. Turns rotate **2 → 3 → 4 → 5 → 1**, beginning with ማሲንቆ. Each team's word order is stored in `teamWords` in `script.js`; categories are mixed and never displayed.
 
-Three starter words: **እንጀራ**, **ቡና**, **ኢትዮጵያ**. The preset menu shows round numbers and categories so the answer is not shown on the projector.
+Click Start game once. Each word starts with exactly one random character position revealed, including when that character occurs more than once. A correct letter guess reveals all matching positions. Six different wrong guesses end that word. Repeated guesses do not cost a chance.
 
-1. Choose a round or enter a custom Amharic word before sharing your screen.
-2. Click **Start game**.
-3. Select a fidel family (for example በ), then click the exact character called out (for example ቡ). Each fidel character is one guess; vowel forms are distinct.
-4. Correct guesses reveal every matching position. Six different wrong guesses complete the stickman. Repeated guesses do not use a chance.
-5. Click **New game** for the next round. Keep team scores separately; judge whole-word guesses verbally and reveal the remaining letters if correct.
+Choose a fidel family and then a character. When a team calls out the whole correct word, the host clicks **Team guessed the word ✓**. **Team passes ✕** ends the word as missed. After a win or loss, click **→** for the next team and word. The final arrow opens the completion screen. Play again restarts the 25 words with fresh random clues.
 
-Amharic keyboard events are also accepted. The on-screen keyboard needs no Amharic input setup. English letters are rejected in custom words. Spaces, numbers, and punctuation are displayed automatically. Custom words are not saved.
+Each team receives five words. There is no automatic score calculation. Reloading the page returns to setup. To change words, edit `teamWords`; keep five words in each team list. GitHub Pages deploys commits on `master` automatically.
 
-## Add words
-Edit the options inside `#phrase-select` in `index.html`. The `value` is the answer; the option label is the public round/category label:
-
-```html
-<option value="እንጀራ">ዙር 1 — ምግብ</option>
-```
-
-Appearance controls from the original are retained, including dark mode, stickman color and optional face image. Images remain in the browser tab.
-
-## GitHub Pages
-To publish, select **Settings → Pages → Deploy from a branch → master → / (root)**. The downloadable game works without publishing.
+Original game: [NarrowPath20/Hangman](https://github.com/NarrowPath20/Hangman). Appearance controls are retained. To run locally, download the files together and open `index.html`.
