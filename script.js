@@ -1,6 +1,4 @@
 const form = document.querySelector('#setup-form');
-const select = document.querySelector('#phrase-select');
-const custom = document.querySelector('#custom-phrase');
 const setup = document.querySelector('.setup');
 const game = document.querySelector('#game');
 const phraseDisplay = document.querySelector('#phrase');
@@ -35,6 +33,66 @@ let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
 let playing = false;
+// Approved host word lists. Team order rotates from Team 2.
+const teamWords = {
+  1: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
+  2: ['ማሲንቆ', 'ፏፏቴ', 'በርበሬ', 'ላሊበላ', 'መስቀል'],
+  3: ['ኮረብታ', 'ቴዎድሮስ', 'መዝሙር', 'ሽመና', 'እንጀራ'],
+  4: ['እጣን', 'ውዝዋዜ', 'ውቅያኖስ', 'አምባሻ', 'ሳንቲም'],
+  5: ['ምስር', 'እንቁጣጣሽ', 'ሐረር', 'ክራር', 'ሐውልት']
+};
+const teamOrder = [2, 3, 4, 5, 1];
+const rounds = Array.from({length: 5}, (_, round) =>
+  teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
+let roundIndex = 0;
+let clueIndex = -1;
+const nextButton = document.querySelector('#next-word');
+function isRevealed(character, index) {
+  return index === clueIndex || guesses.has(character);
+}
+function startWord() {
+  const entry = rounds[roundIndex];
+  phrase = entry.word;
+  // Reveal a position, not every occurrence of the chosen character.
+  const positions = [...phrase].map((c, i) => isFidel(c) ? i : -1).filter(i => i >= 0);
+  clueIndex = positions[Math.floor(Math.random() * positions.length)];
+  guesses = new Set();
+  mistakes = 0;
+  playing = true;
+  setup.hidden = true;
+  game.hidden = false;
+  document.querySelector('#finish').hidden = true;
+  document.querySelector('#turn').textContent = `Team ${entry.team} · Round ${entry.round} of 5`;
+  document.querySelector('#progress').textContent = `Word ${roundIndex + 1} of ${rounds.length}`;
+  familySelect.selectedIndex = 0;
+  buildKeyboard();
+  status.className = '';
+  status.textContent = 'One character is revealed. Choose a letter or guess the word.';
+  render();
+  familySelect.focus();
+}
+function finishWord(won) {
+  if (!playing) return;
+  playing = false;
+  if (!won) mistakes = maxMistakes;
+  status.className = won ? 'win' : 'loss';
+  status.textContent = won ? `Correct! ${phrase}` : `The word was “${phrase}”.`;
+  render();
+  nextButton.focus();
+}
+nextButton.addEventListener('click', () => {
+  if (playing) return;
+  roundIndex++;
+  if (roundIndex < rounds.length) startWord();
+  else {
+    game.hidden = true;
+    document.querySelector('#finish').hidden = false;
+    document.querySelector('#restart').focus();
+  }
+});
+document.querySelector('#solved').addEventListener('click', () => finishWord(true));
+document.querySelector('#missed').addEventListener('click', () => finishWord(false));
+document.querySelector('#restart').addEventListener('click', () => { roundIndex = 0; startWord(); });
 
 const themeToggle = document.querySelector('#theme-toggle');
 const colorPicker = document.querySelector('#hangman-color');
@@ -159,58 +217,45 @@ document.querySelector('#remove-face').addEventListener('click', () => {
 });
 applyAppearance();
 
-select.addEventListener('change', () => {
-  document.querySelector('#custom-field').hidden = select.value !== 'custom';
-  document.querySelector('#form-error').textContent = '';
-  if (select.value === 'custom') custom.focus();
-});
-
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', event => {
   event.preventDefault();
   if (faceSelect.value === 'image' && !faceImageUrl) {
     document.querySelector('#form-error').textContent = 'Choose a face image and wait for its preview, or select a different face style.';
     faceFile.focus();
     return;
   }
-  const value = (select.value === 'custom' ? custom.value : select.value).trim();
-  if (![...value].some(isFidel) || [...value].some(c => !isFidel(c) && !/^[\s\p{N}\p{P}]$/u.test(c)) || [...value].length > 100) {
-    document.querySelector('#form-error').textContent = 'Enter an Amharic word or phrase containing fidel letters only, with optional spaces, numbers and punctuation (up to 100 characters).';
-    return;
-  }
-  phrase = value.normalize('NFC').replace(/\s+/g, ' ');
-  guesses = new Set();
-  mistakes = 0;
-  playing = true;
-  custom.value = '';
-  setup.hidden = true;
-  game.hidden = false;
-  familySelect.selectedIndex = 0;
-  buildKeyboard();
-  status.className = '';
-  status.textContent = 'Choose a letter to get started.';
-  render();
-  keyboard.querySelector('button').focus();
+  roundIndex = 0;
+  startWord();
 });
 
 function render() {
+  nextButton.hidden = playing;
+  nextButton.setAttribute('aria-label', roundIndex === rounds.length - 1 ? 'Finish game' : 'Next word');
+  nextButton.title = roundIndex === rounds.length - 1 ? 'Finish game' : 'Next word';
+  document.querySelector('#solved').hidden = !playing;
+  document.querySelector('#missed').hidden = !playing;
+  familySelect.disabled = !playing;
   phraseDisplay.replaceChildren();
   const accessibleWords = [];
+  let position = 0;
   for (const word of phrase.split(' ')) {
     const group = document.createElement('span');
     group.className = 'word';
     const accessibleLetters = [];
     for (const character of word) {
       const isLetter = isFidel(character);
-      const visible = !isLetter || guesses.has(character) || !playing;
+      const visible = !isLetter || isRevealed(character, position) || !playing;
       const tile = document.createElement('span');
-      tile.className = 'letter' + (!isLetter ? ' punctuation' : '') + (!playing && isLetter && !guesses.has(character) ? ' revealed' : '');
+      tile.className = 'letter' + (!isLetter ? ' punctuation' : '') + (!playing && isLetter && !isRevealed(character, position) ? ' revealed' : '');
       tile.textContent = visible ? character : '';
       tile.setAttribute('aria-hidden', 'true');
       accessibleLetters.push(visible ? character : 'blank');
       group.append(tile);
+      position++;
     }
     accessibleWords.push(accessibleLetters.join(' '));
     phraseDisplay.append(group);
+    position++; // Space between words.
   }
   phraseDisplay.setAttribute('aria-label', accessibleWords.join(', next word, '));
   document.querySelector('#remaining').textContent = maxMistakes - mistakes;
@@ -237,22 +282,11 @@ function guess(letter) {
   guesses.add(letter);
   const correct = phrase.includes(letter);
   if (!correct) mistakes++;
-  const won = [...phrase].every(character => !isFidel(character) || guesses.has(character));
-  playing = !won && mistakes < maxMistakes;
-  status.className = won ? 'win' : !playing ? 'loss' : '';
-  status.textContent = won ? 'You got it! The phrase is complete. Play again with a new phrase.' : !playing ? `Out of guesses! The phrase was “${phrase}”. Try a new game!` : correct ? `Good guess! ${letter} is in the phrase.` : `${letter} is not in the phrase. ${maxMistakes - mistakes} incorrect guesses left.`;
+  const won = [...phrase].every((character, index) => !isFidel(character) || isRevealed(character, index));
+  if (won || mistakes >= maxMistakes) { finishWord(won); return; }
+  status.textContent = correct ? `Good guess! ${letter} is in the word.` : `${letter} is not in the word. ${maxMistakes - mistakes} incorrect guesses left.`;
   render();
 }
-
-document.querySelector('#new-game').addEventListener('click', () => {
-  playing = false;
-  phrase = '';
-  guesses.clear();
-  game.hidden = true;
-  setup.hidden = false;
-  document.querySelector('#form-error').textContent = '';
-  select.focus();
-});
 
 document.addEventListener('keydown', (event) => {
   if (!playing || event.ctrlKey || event.altKey || event.metaKey || event.repeat || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
