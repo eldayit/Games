@@ -41,6 +41,28 @@ const teamWords = {
   4: ['እጣን', 'ውዝዋዜ', 'ውቅያኖስ', 'አምባሻ', 'ሳንቲም'],
   5: ['ምስር', 'እንቁጣጣሽ', 'ሐረር', 'ክራር', 'ሐውልት']
 };
+
+const wordCategories = {
+  'አክሱም': 'History', 'ሳምቡሳ': 'Food', 'ጥምቀት': 'Culture',
+  'ተራራ': 'Landscape', 'እስክስታ': 'Dance',
+  'ማሲንቆ': 'Music', 'ፏፏቴ': 'Landscape', 'በርበሬ': 'Food',
+  'ላሊበላ': 'History', 'መስቀል': 'Culture',
+  'ኮረብታ': 'Landscape', 'ቴዎድሮስ': 'History', 'መዝሙር': 'Music',
+  'ሽመና': 'Culture', 'እንጀራ': 'Food',
+  'እጣን': 'Culture', 'ውዝዋዜ': 'Dance', 'ውቅያኖስ': 'Landscape',
+  'አምባሻ': 'Food', 'ሳንቲም': 'Money',
+  'ምስር': 'Food', 'እንቁጣጣሽ': 'Culture', 'ሐረር': 'Place',
+  'ክራር': 'Music', 'ሐውልት': 'History'
+};
+const categoryHint = document.createElement('p');
+categoryHint.id = 'category-hint';
+categoryHint.setAttribute('aria-live', 'polite');
+categoryHint.style.fontWeight = '700';
+categoryHint.style.color = 'var(--green)';
+phraseDisplay.after(categoryHint);
+const setupDescription = document.querySelector('.fields > p');
+if (setupDescription) setupDescription.textContent = setupDescription.textContent.replace('Categories stay hidden.', 'Each word includes a category hint.');
+
 const teamOrder = [1, 3, 4, 5, 2];
 const rounds = Array.from({length: 5}, (_, round) =>
   teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
@@ -72,6 +94,7 @@ function isRevealed(character, index) {
 function startWord() {
   const entry = rounds[roundIndex];
   phrase = entry.word;
+  categoryHint.textContent = `Hint: ${wordCategories[phrase]}`;
   // Reveal a position, not every occurrence of the chosen character.
   const positions = [...phrase].map((c, i) => isFidel(c) ? i : -1).filter(i => i >= 0);
   clueIndex = phrase === 'ማሲንቆ' ? [...phrase].indexOf('ን') : positions[Math.floor(Math.random() * positions.length)];
