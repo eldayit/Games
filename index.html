@@ -9,8 +9,7 @@
 </head>
 <body>
   <main class="app">
-    <div class="top-toolbar"><aside class="categories" aria-label="Word categories"><strong>Categories</strong><ul><li>Food</li><li>Dance &amp; Music</li><li>Landscape</li><li>History</li><li>Culture</li></ul></aside><div class="theme-toolbar"><button id="theme-toggle" class="secondary" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g id="sun-icon" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5"/></g><path id="moon-icon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div></div>
-    <header><span class="eyebrow">A LITTLE GUESSWORK. A LOT OF FUN.</span><h1>የአማርኛ ቃላት ጨዋታ<span>.</span></h1><p>Guess an Amharic word, one fidel character at a time.</p></header>
+    <div class="top-toolbar"><div class="theme-toolbar"><button id="theme-toggle" class="secondary" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g id="sun-icon" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5"/></g><path id="moon-icon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div></div>
     <section id="scoreboard" class="card scoreboard" aria-labelledby="score-title" hidden><h2 id="score-title">Scoreboard</h2><div id="team-scores" class="team-scores" aria-live="polite" aria-atomic="true"></div><p class="score-rule">1 point per solved word</p></section>
     <section class="card setup" aria-labelledby="setup-title">
       <div class="section-heading"><span class="step">01</span><h2 id="setup-title">Set up your game</h2></div>
@@ -33,6 +32,7 @@
     </section>
     <section id="game" class="card game" aria-label="Word puzzle" hidden>
       <div class="game-top"><span id="progress" aria-live="polite"></span></div>
+      <aside class="categories" aria-label="Word categories"><strong>Categories</strong><ul><li>Food</li><li>Dance &amp; Music</li><li>Landscape</li><li>History</li><li>Culture</li></ul></aside>
       <p id="turn" class="turn" aria-live="polite"></p><div class="play-area">
         <div class="drawing-panel">
           <svg class="water-scene" viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Stick figure above water: 0 of 5 incorrect guesses</title><defs><clipPath id="water-frame"><rect width="240" height="220" rx="12"/></clipPath></defs><g clip-path="url(#water-frame)"><rect class="water-sky" width="240" height="220"/><g id="sinking-figure"><g class="person" transform="translate(-35 0)"><circle cx="155" cy="66" r="21"/><path d="M155 87 V143 M155 102 L120 125 M155 102 L190 125 M155 143 L126 179 M155 143 L184 179"/></g></g><path class="water-fill" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190 V220 H0 Z"/><path class="water-wave" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190"/></g></svg>
