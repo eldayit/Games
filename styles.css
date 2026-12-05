@@ -33,3 +33,11 @@
 [data-theme="dark"] .wrong-dot,[data-theme="dark"] .dots .spent{background:#566b5b}
 [data-theme="dark"] #status.win{color:#a3dab7}
 [data-theme="dark"] #status.loss,[data-theme="dark"] .error,[data-theme="dark"] .letter.revealed{color:#ffb3a2}
+
+/* Ethiopic fonts and a compact family keyboard for a shared screen. */
+:root, h1, h2, h3 { font-family: "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", sans-serif; }
+h1 { letter-spacing: 0; }
+.keyboard { grid-template-columns: repeat(auto-fit,minmax(48px,1fr)); margin-top:14px; }
+.key { font-size:26px; height:54px; }
+.letter { font-size:38px; min-width:42px; height:60px; }
+#fidel-family { max-width:240px; font-size:24px; }
