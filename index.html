@@ -16,7 +16,7 @@
       <form id="setup-form">
         <div class="fields">
           <div><label for="hangman-color">Stick figure color</label><input id="hangman-color" type="color" value="#b86a52"></div>
-          <p>25 words · 5 teams · 5 rounds. Team 1 starts. One character is shown for each word. Categories stay hidden.</p>
+          <p>25 words · 5 teams · 5 rounds. Team 1 starts. One character is shown for each word. Each word includes a category hint.</p>
           <div><label for="face-select">Face style</label><select id="face-select" aria-describedby="face-help"><option value="none">Classic (no face)</option><option value="smile">Big smile</option><option value="wink">Cheeky wink</option><option value="surprised">Whoops!</option><option value="cool">Cool sunglasses</option><option value="tongue">Tongue out</option><option value="image">Custom face image</option></select><small id="face-help">Your chosen face appears on the stick figure.</small></div>
           <div id="face-upload" hidden>
             <label for="face-file">Choose a face image</label>
@@ -32,14 +32,13 @@
     </section>
     <section id="game" class="card game" aria-label="Word puzzle" hidden>
       <div class="game-top"><span id="progress" aria-live="polite"></span></div>
-      <aside class="categories" aria-label="Word categories"><strong>Categories</strong><ul><li>Food</li><li>Dance &amp; Music</li><li>Landscape</li><li>History</li><li>Culture</li></ul></aside>
       <p id="turn" class="turn" aria-live="polite"></p><div class="play-area">
         <div class="drawing-panel">
           <svg class="water-scene" viewBox="0 0 240 220" role="img" aria-labelledby="drawing-title"><title id="drawing-title">Stick figure above water: 0 of 5 incorrect guesses</title><defs><clipPath id="water-frame"><rect width="240" height="220" rx="12"/></clipPath></defs><g clip-path="url(#water-frame)"><rect class="water-sky" width="240" height="220"/><g id="sinking-figure"><g class="person" transform="translate(-35 0)"><circle cx="155" cy="66" r="21"/><path d="M155 87 V143 M155 102 L120 125 M155 102 L190 125 M155 143 L126 179 M155 143 L184 179"/></g></g><path class="water-fill" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190 V220 H0 Z"/><path class="water-wave" d="M0 190 Q15 182 30 190 T60 190 T90 190 T120 190 T150 190 T180 190 T210 190 T240 190"/></g></svg>
           <div class="chances"><strong id="remaining">5</strong> incorrect guesses left</div>
           <div id="chance-dots" class="dots" aria-hidden="true"></div>
         </div>
-        <div class="phrase-panel"><div id="phrase" class="phrase" aria-label="Hidden phrase"></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p></div>
+        <div class="phrase-panel"><p id="category-hint" aria-live="polite" style="font-weight:700;color:var(--green)"></p><div id="phrase" class="phrase" aria-label="Hidden phrase"></div><p id="status" role="status" aria-live="polite" aria-atomic="true"></p></div>
       </div>
       <div class="keyboard-heading"><h3>Pick a letter</h3></div><label for="fidel-family">የፊደል ቤተሰብ / Fidel family</label><select id="fidel-family"></select><div id="keyboard" class="keyboard" aria-label="Alphabet letters"></div>
       <div class="round-controls"><button id="solved" class="secondary" type="button" aria-label="Team guessed the word" title="Team guessed the word" style="color:#15803d;border-color:#15803d;background:#dcfce7;font-size:32px;min-width:64px">✓</button><button id="missed" class="secondary" type="button" aria-label="Team passes" title="Team passes" style="color:#b91c1c;border-color:#b91c1c;background:#fee2e2;font-size:32px;min-width:64px">✕</button><button id="next-word" class="primary next" type="button" aria-label="Next word" title="Next word" hidden>→</button></div>
