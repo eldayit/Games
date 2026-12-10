@@ -42,6 +42,33 @@ const teamWords = {
   5: ['ምስር', 'እንቁጣጣሽ', 'ሐረር', 'ክራር', 'ሐውልት']
 };
 
+const wordCategories = {
+  "አክሱም": "History",
+  "ሳምቡሳ": "Food",
+  "ጥምቀት": "Culture",
+  "ተራራ": "Landscape",
+  "እስክስታ": "Dance & Music",
+  "ማሲንቆ": "Dance & Music",
+  "ፏፏቴ": "Landscape",
+  "በርበሬ": "Food",
+  "ላሊበላ": "History",
+  "መስቀል": "Culture",
+  "ኮረብታ": "Landscape",
+  "ቴዎድሮስ": "History",
+  "መዝሙር": "Dance & Music",
+  "ሽመና": "Culture",
+  "እንጀራ": "Food",
+  "እጣን": "Culture",
+  "ውዝዋዜ": "Dance & Music",
+  "ውቅያኖስ": "Landscape",
+  "አምባሻ": "Food",
+  "ሳንቲም": "Culture",
+  "ምስር": "Food",
+  "እንቁጣጣሽ": "Culture",
+  "ሐረር": "History",
+  "ክራር": "Dance & Music",
+  "ሐውልት": "History"
+};
 const teamOrder = [1, 3, 4, 5, 2];
 const rounds = Array.from({length: 5}, (_, round) =>
   teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
@@ -73,6 +100,8 @@ function isRevealed(character, index) {
 function startWord() {
   const entry = rounds[roundIndex];
   phrase = entry.word;
+  const hint = document.querySelector('#category-hint');
+  if (hint) hint.textContent = `Hint: ${wordCategories[phrase]}`;
   // Reveal a position, not every occurrence of the chosen character.
   const positions = [...phrase].map((c, i) => isFidel(c) ? i : -1).filter(i => i >= 0);
   clueIndex = phrase === 'ማሲንቆ' ? [...phrase].indexOf('ን') : positions[Math.floor(Math.random() * positions.length)];
