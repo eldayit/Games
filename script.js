@@ -33,35 +33,6 @@ let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
 let playing = false;
-const turnDurationMs = 40000;
-let turnDeadline = 0;
-let turnTimer = null;
-const turnClock = document.createElement('div');
-turnClock.id = 'turn-clock';
-turnClock.setAttribute('role', 'timer');
-turnClock.setAttribute('aria-label', 'Time remaining this turn');
-turnClock.style.cssText = 'font-size:48px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--green);padding:12px;margin:8px 0;border:2px solid currentColor;border-radius:14px';
-document.querySelector('#turn').before(turnClock);
-function stopTurnTimer() {
-  clearInterval(turnTimer);
-  turnTimer = null;
-}
-function updateTurnClock() {
-  const seconds = Math.max(0, Math.ceil((turnDeadline - Date.now()) / 1000));
-  turnClock.textContent = `⏱ ${seconds} seconds`;
-  turnClock.style.color = seconds <= 10 ? '#d85a44' : 'var(--green)';
-  if (playing && seconds === 0) finishWord(false);
-}
-function beginTurnTimer() {
-  stopTurnTimer();
-  turnDeadline = Date.now() + turnDurationMs;
-  updateTurnClock();
-  turnTimer = setInterval(updateTurnClock, 100);
-}
-document.addEventListener('visibilitychange', () => {
-  if (playing) updateTurnClock();
-});
-
 // Approved host word lists. Teams take turns in numerical order.
 const teamWords = {
   2: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
@@ -127,7 +98,6 @@ function isRevealed(character, index) {
   return index === clueIndex || guesses.has(character);
 }
 function startWord() {
-  stopTurnTimer();
   const entry = rounds[roundIndex];
   phrase = entry.word;
   const hint = document.querySelector('#category-hint');
@@ -151,20 +121,15 @@ function startWord() {
   status.textContent = '';
   render();
   familySelect.focus();
-  beginTurnTimer();
 }
 function finishWord(won) {
   if (!playing) return;
-  const timedOut = Date.now() >= turnDeadline;
-  if (timedOut) won = false;
-  stopTurnTimer();
   playing = false;
-  updateTurnClock();
   if (won) scores[rounds[roundIndex].team]++;
   renderScores();
   if (!won) mistakes = maxMistakes;
   status.className = won ? 'win' : 'loss';
-  status.textContent = won ? `Correct! ${phrase}` : `${timedOut ? "Time’s up! " : ""}The word was “${phrase}”.`;
+  status.textContent = won ? `Correct! ${phrase}` : `The word was “${phrase}”.`;
   render();
   nextButton.focus();
 }
@@ -369,7 +334,6 @@ function render() {
 
 function guess(letter) {
   if (!playing || !isFidel(letter) || guesses.has(letter)) return;
-  if (Date.now() >= turnDeadline) { finishWord(false); return; }
   guesses.add(letter);
   const correct = phrase.includes(letter);
   if (!correct) mistakes++;
