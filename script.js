@@ -33,7 +33,7 @@ let phrase = '';
 let guesses = new Set();
 let mistakes = 0;
 let playing = false;
-// Approved host word lists. Team names 1 and 2 have been exchanged; word sequence is preserved.
+// Approved host word lists. Teams take turns in numerical order.
 const teamWords = {
   2: ['አክሱም', 'ሳምቡሳ', 'ጥምቀት', 'ተራራ', 'እስክስታ'],
   1: ['ማሲንቆ', 'ፏፏቴ', 'በርበሬ', 'ላሊበላ', 'መስቀል'],
@@ -69,7 +69,7 @@ const wordCategories = {
   "ክራር": "Dance & Music",
   "ሐውልት": "History"
 };
-const teamOrder = [1, 3, 4, 5, 2];
+const teamOrder = [1, 2, 3, 4, 5];
 const rounds = Array.from({length: 5}, (_, round) =>
   teamOrder.map(team => ({team, round: round + 1, word: teamWords[team][round]}))).flat();
 let roundIndex = 0;
