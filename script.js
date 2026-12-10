@@ -40,7 +40,7 @@ const turnClock = document.createElement('div');
 turnClock.id = 'turn-clock';
 turnClock.setAttribute('role', 'timer');
 turnClock.setAttribute('aria-label', 'Time remaining this turn');
-turnClock.style.cssText = 'font-size:28px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--green)';
+turnClock.style.cssText = 'font-size:48px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--green);padding:12px;margin:8px 0;border:2px solid currentColor;border-radius:14px';
 document.querySelector('#turn').before(turnClock);
 function stopTurnTimer() {
   clearInterval(turnTimer);
@@ -48,7 +48,7 @@ function stopTurnTimer() {
 }
 function updateTurnClock() {
   const seconds = Math.max(0, Math.ceil((turnDeadline - Date.now()) / 1000));
-  turnClock.textContent = `Time left: ${seconds}s`;
+  turnClock.textContent = `⏱ ${seconds} seconds`;
   turnClock.style.color = seconds <= 10 ? '#d85a44' : 'var(--green)';
   if (playing && seconds === 0) finishWord(false);
 }
